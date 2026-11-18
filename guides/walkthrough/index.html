@@ -30,33 +30,35 @@
 
   <p><strong>iii is the framework.</strong> An engine plus a set of workers. A
   <em>worker</em> is a running service that registers <em>functions</em> on a
-  bus, and any worker can call any other worker's function. iii ships about 77 of
-  them. ghola installs 31.</p>
+  bus, and any worker can call any other worker's function. iii ships them as
+  registry packages. ghola composes 31, with the versions pinned.</p>
 
   <p><strong>The harness is a worker.</strong> <code>harness</code> is iii's
   agent loop: it takes a message, assembles context, calls a model, runs the
   functions the model asks for, and repeats. ghola does not have a turn loop. It
   starts turns on this one.</p>
 
-  <p><strong>ghola is a starter kit.</strong> It picks which workers to run, on
-  which ports, and wires them together. Everything in this repository is yours to
-  edit once you clone it.</p>
+  <p><strong>ghola is an iii kit.</strong> It picks which workers to run, on
+  which ports, and wires them together. Install it from the registry, or clone
+  it. Either way, everything in it is yours to edit.</p>
 
-  <p>Two of those workers are ghola's own, in <code>workers/</code>. The ladder
-  is a worker rather than a library, because the rung is the one idea here worth
-  having without the rest. It has an upstream you can swap in. Neither worker
-  registers a tool any phase is granted: they serve the factory, the callbacks
-  and you.</p>
+  <p>Three of those workers are ghola's own, in <code>workers/</code>: the
+  policy callbacks, the factory, and the ladder. The ladder runs as a host
+  process, because it reads the target repository's files, and a sandboxed
+  worker cannot mount them. The record is different: the registry
+  <a href="https://iii.dev/registry/workers/audit-log">audit-log</a> package
+  serves it, and compose pins the version. None of these registers a tool any
+  phase is granted: they serve the factory, the callbacks and you.</p>
 
   <figure>
     <pre class="mermaid">
 flowchart LR
     you(["you"]) --> g
 
-    subgraph kit["ghola: conventions, plus two workers of its own"]
+    subgraph kit["ghola: worker-compose.yaml, plus three workers of its own"]
         g["the stage graph<br/>the briefs"]
-        l["ghola-ladder"]
-        a["ghola-audit"]
+        l["the ladder<br/>host process"]
+        a["audit-log<br/>registry package"]
     end
 
     subgraph iii["iii: the framework, about 77 functions"]
@@ -80,16 +82,19 @@ flowchart LR
     class h,w,gh iiin
     class you,model,git,pr,refusal,record out
     </pre>
-    <figcaption>ghola starts turns on somebody else's loop, and writes only the
-    two workers that carry its own ideas</figcaption>
+    <figcaption>ghola starts turns on somebody else's loop, and composes the
+    rest in one file with the versions pinned</figcaption>
   </figure>
 
   <h2>Install</h2>
 
   <p>You need <code>iii</code>, <code>uv</code>, <code>git</code>,
-  <code>gh</code> and Python 3.11 or newer.</p>
+  <code>gh</code> and Python 3.11 or newer. Install the kit from the registry,
+  or clone the repository:</p>
 
-<pre>curl -fsSL https://install.iii.dev/iii/main/install.sh | sh
+<pre>curl -fsSL https://install.iii.dev/iii/main/install.sh | sh   <span class="c"># if iii is missing</span>
+iii call directory::download-kit kit=tacoda/ghola &amp;&amp; cd ghola
+<span class="c"># or</span>
 git clone https://github.com/tacoda/ghola.git &amp;&amp; cd ghola
 <span class="k">make setup</span></pre>
 
@@ -114,7 +119,7 @@ git clone https://github.com/tacoda/ghola.git &amp;&amp; cd ghola
 
 <pre><span class="k">make up</span></pre>
 
-  <p>This starts one compose project and waits. Compose brings up the 30
+  <p>This starts one compose project and waits. Compose brings up the 31
   containers in <code>worker-compose.yaml</code>, and the engine injects its own
   five. <code>start_after:</code> keeps the record ahead of the policy worker,
   the factory and the ladder, so the recorders have somewhere to write. The wait
@@ -123,15 +128,11 @@ git clone https://github.com/tacoda/ghola.git &amp;&amp; cd ghola
 
 <pre><span class="k">make status</span></pre>
 
-<pre>engine   : up
-policy   : up
-ladder   : up     <span class="c">(bundled)</span>
-factory  : up
-audit    : up     <span class="c">(bundled)</span>
-port 3131: listening      <span class="c">the HTTP surface</span>
+<pre>ladder   : up     <span class="c">(host process, bundled)</span>
+record   : package://audit-log <span class="c">(registry, pinned)</span>
 port 3133: listening      <span class="c">the iii console</span>
-port 3132: listening      <span class="c">the stream server</span>
-port 49154: listening     <span class="c">the worker manager</span></pre>
+port 49154: listening     <span class="c">the worker manager</span>
+port 49155: listening     <span class="c">the governed listener</span></pre>
 
   <p>Open <code>http://127.0.0.1:3133</code>. That is the iii console. Best tool
   here: every function, every trigger, queue depth, and a waterfall for each
@@ -497,7 +498,7 @@ flowchart LR
     t -- "no" --> quiet["no turn runs.<br/>Zero proposals is an answer"]
     t -- "yes" --> turn["one improve turn"]
 
-    turn --> ch["charter lane<br/>CLAUDE.md, rules, hooks"]
+    turn --&gt; ch["charter lane&lt;br/&gt;AGENTS.md, rules, hooks"]
     turn --> ha["harness lane<br/>prompts, policy, budgets"]
     turn --> fa["factory lane<br/>stages, gates, ordering"]
 
@@ -532,7 +533,7 @@ flowchart LR
   <div class="scroll-x">
   <table>
     <tr><th>lane</th><th>what it is about</th><th>how often to expect one</th></tr>
-    <tr><td>charter</td><td>the target repo's <code>CLAUDE.md</code>, rules, hooks, skills</td><td>constantly</td></tr>
+    <tr><td>charter</td><td>the target repo's <code>AGENTS.md</code>, rules, hooks, skills</td><td>constantly</td></tr>
     <tr><td>harness</td><td>prompts, tool policy, phases, budgets</td><td>rarer, usually an edge case</td></tr>
     <tr><td>factory</td><td>stages, gates, guards, ordering</td><td>rarely. Process should be boring</td></tr>
   </table>
@@ -579,6 +580,11 @@ flowchart LR
 
   <ul>
     <li><code>make help</code> lists every target.</li>
+    <li>The kit is on the iii registry at
+    <a href="https://iii.dev/registry/kits/tacoda/ghola">iii.dev/registry/kits/tacoda/ghola</a>.
+    Two of its workers are there in their own right: the
+    <a href="https://iii.dev/registry/workers/ladder">ladder</a> and
+    <a href="https://iii.dev/registry/workers/audit-log">audit-log</a>.</li>
     <li><a href="https://github.com/tacoda/ghola/blob/main/PLAN.md">PLAN.md</a>
     is the phased plan: what is built, what is next, and what each milestone must
     prove before it counts as done.</li>
@@ -594,11 +600,11 @@ flowchart LR
   <table>
     <tr><th>What you see</th><th>What it is</th></tr>
     <tr><td>every turn fails at <code>router::provider::resolve</code></td><td>the engine started without your key in scope. <code>make down &amp;&amp; make up</code></td></tr>
-    <tr><td><code>registration token mismatch</code></td><td>a stale provider registration. <code>iii trigger compose::restart container=provider-anthropic</code></td></tr>
+    <tr><td><code>registration token mismatch</code></td><td>a stale provider registration. <code>iii call compose::restart container=provider-anthropic</code></td></tr>
     <tr><td><code>make turn</code> never returns</td><td>ask <code>harness::status</code> for the session. A turn can fail while a listener waits</td></tr>
     <tr><td>a port is taken</td><td>another iii project's engine. <code>make status</code>, and note ghola is off the stock ports</td></tr>
     <tr><td>a rule seems not to fire</td><td>check the rung. Rung 0 enforces nothing by design</td></tr>
-    <tr><td>a turn sits at <code>awaiting_functions</code> forever</td><td><code>approval-gate</code> is holding a call. <code>iii trigger approval::list-pending</code>, then <code>approval::resolve</code>, or set the session to <code>full</code></td></tr>
+    <tr><td>a turn sits at <code>awaiting_functions</code> forever</td><td><code>approval-gate</code> is holding a call. <code>iii call approval::list-pending</code>, then <code>approval::resolve</code>, or set the session to <code>full</code></td></tr>
     <tr><td>the held call names a path outside the workspace</td><td>the turn reached past its filesystem scope and the approval hook parked it. A second root is <code>harness::filesystem::grant</code>, and the improve lane asks for one before it starts</td></tr>
     <tr><td><code>registration token mismatch</code> after restarting one worker</td><td>the router and the provider disagree. Restart the whole engine (<code>make down &amp;&amp; make up</code>), not one worker</td></tr>
     <tr><td><code>make config</code> says a file is absent that you wrote</td><td>check the path. <code>settings/</code>, not <code>config/</code>, which belongs to iii</td></tr>

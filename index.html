@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ghola — a starter kit for agentic systems on iii</title>
-<meta name="description" content="iii is the framework that does the work. ghola is a starter kit for it: a clone that already wires a harness and a factory together, for when you would rather not assemble one piece at a time.">
+<meta name="description" content="ghola is an iii kit: a spec goes in, a pull request comes out, nothing merges itself. Install it from the iii registry, or clone the repository.">
 <!-- voice-register: argument -->
 <link rel="stylesheet" href="assets/site.css">
 </head>
@@ -14,54 +14,56 @@
 <main>
 
 <section id="hero">
-  <div class="eyebrow">A starter kit for agentic systems on iii</div>
+  <div class="eyebrow">An iii kit · tacoda/ghola</div>
   <h1>ghola</h1>
   <div class="tagline">You clone it. You teach it. It remembers.</div>
-  <p class="lede"><a href="https://iii.dev">iii</a> is the framework and the
-  ecosystem doing the real work here: the turn loop, the tools, worktrees, the
-  forge client, durable queues, the console. You can build on it a piece at a
-  time, adding each worker when you need it, and for a distributed system that is
-  often the right call. ghola is the other route: one clone that has already wired
-  a harness and a factory together, plus the handful of things that make running
-  it easier.</p>
+  <p class="lede">A starter kit for agentic systems on <a href="https://iii.dev">iii</a>.
+  A spec goes in, a pull request comes out, and nothing merges itself. iii does
+  the work: the turn loop, the tools, worktrees, durable queues, the console.
+  ghola is the kit that already wires those choices together, and
+  <a href="https://iii.dev/registry/kits/tacoda/ghola">the registry has it</a>.</p>
   <div class="cta">
-    <a class="btn primary" href="guides/quickstart/">Get a pull request out of it today</a>
-    <a class="btn" href="guides/">Read the guides</a>
+    <a class="btn primary" href="https://iii.dev/registry/kits/tacoda/ghola">ghola on the iii registry</a>
+    <a class="btn" href="guides/quickstart/">Get a pull request out of it today</a>
     <a class="btn" href="guides/limitations/">What it does not do</a>
   </div>
+<pre><span class="c"># install the kit</span>
+iii call directory::download-kit kit=tacoda/ghola
+<span class="c"># or clone the whole repository</span>
+git clone https://github.com/tacoda/ghola.git &amp;&amp; <span class="k">make setup</span></pre>
   <div class="facts">
-    <b>627</b> tests · <b>M8</b>, the whole lifecycle runs · <b>one</b> clone ·
-    needs <b>iii 0.23.0</b>, Python 3.11+, git, gh · <b>MIT</b>
+    <b>0.1.0</b> · <b>675</b> tests · needs <b>iii 0.26+</b>, Python 3.11+, git, gh ·
+    <b>31</b> workers in <code>worker-compose.yaml</code> · <b>MIT</b>
   </div>
 </section>
 
-<section id="halves">
+<section id="what">
   <div class="eyebrow">What the kit wires together</div>
-  <h2>A harness constrains one turn. A factory runs many. You need both, and
-  they are not the same job.</h2>
-  <p>Assembling these yourself on iii is a real option, and nothing below is
-  hidden from you. What a kit saves is the wiring and the order to do it in:
-  which workers, on which ports, in what sequence. Which of them has to be up
-  before the next one writes anything.</p>
-  <p>A harness with no factory gives you a well-behaved agent and no way to get
-  work through it. A factory with no harness runs unattended and cannot tell you
-  what it was allowed to do. That split is also how the improve lane sorts its
-  proposals.</p>
+  <h2>A harness constrains one turn. A factory runs many. You need both.</h2>
+  <p>iii is the product. If a worker does it, ghola does not, which is why there
+  is so little of ghola to read. The kit is the wiring: which workers, on which
+  ports, in what order, with versions pinned in
+  <code>worker-compose.yaml</code>.</p>
 
   <div class="grid">
     <div class="panel">
       <h3>The harness: one turn, constrained</h3>
       <p>Six phases, each with its own model, thinking level, turn cap and tool
-      grant. Four callbacks around the turn. The prompts it is actually asked, in
-      <code>prompts/</code>. The ladder deciding what a rule refuses, in the
-      rule's own words.</p>
+      grant. Four callbacks around the turn. The ladder deciding what a rule
+      refuses, in the rule's own words.</p>
     </div>
     <div class="panel">
       <h3>The factory: many turns, to a diff</h3>
       <p>A stage graph where every transition is a durable queue message, so a
-      crash resumes rather than restarts. A worktree per job with a claim that
-      stops two racing. A delivery gate over the finished diff, then a pull
-      request nothing can merge for you.</p>
+      crash resumes rather than restarts. A worktree per job. A delivery gate
+      over the finished diff, then a pull request nothing can merge.</p>
+    </div>
+    <div class="panel">
+      <h3>Two ideas of its own, on the registry</h3>
+      <p>The constraint and capability
+      <a href="https://iii.dev/registry/workers/ladder">ladder</a>, and the
+      append-only <a href="https://iii.dev/registry/workers/audit-log">audit-log</a>.
+      Neither registers a tool any phase is granted.</p>
     </div>
   </div>
 
@@ -92,85 +94,20 @@ flowchart TB
     class brief,grant,cb,lad har
     class s,pr out
     </pre>
-    <figcaption>the factory decides what happens next; the harness decides what
+    <figcaption>the factory decides what happens next. The harness decides what
     is allowed to happen at all</figcaption>
   </figure>
 </section>
 
-<section id="what">
-  <div class="eyebrow">What it is</div>
-  <h2>iii is the product. ghola is a starter kit for it.</h2>
-  <p>iii ships the turn loop, the tools, git worktrees, the GitHub client, the
-  approval gate, durable queues, and the console. That is where the engineering
-  is, and it is worth reading on its own terms at
-  <a href="https://iii.dev">iii.dev</a>. The rule here is that if a worker does
-  it, ghola does not, which is why there is so little of ghola to read.</p>
-  <p>Two workers are ghola's own, because nothing else carries these ideas: the
-  constraint and capability ladder, and the append-only record. Both ship inside
-  the repository, so one clone is the whole thing.</p>
-  <p>Neither registers a tool any phase is granted. They serve the factory, the
-  callbacks and you, never a model mid-turn, so a phase's tools still all belong
-  to a stock iii worker.</p>
-  <p class="muted">Each also lives on its own, at
-  <a href="https://github.com/tacoda/ladder">ladder</a> and
-  <a href="https://github.com/tacoda/audit-log">audit-log</a>, which is where each
-  becomes a worker other projects install. Point <code>LADDER</code> or
-  <code>AUDITLOG</code> at a checkout and it serves instead of the copy, because
-  the seam is the function id rather than an import. A starter kit whose best ideas
-  are locked inside it is a worse starter kit.</p>
-
-  <div class="grid">
-    <div class="panel">
-      <h3>The whole lifecycle runs</h3>
-      <p>A spec becomes a plan, a diff, a proof, a review, a commit through your
-      repository's own hook, and a pull request. Comment on it and the job
-      reworks.</p>
-    </div>
-    <div class="panel">
-      <h3>The forge is a setting</h3>
-      <p>GitHub and local both ship, and a third is a file in
-      <code>forges/</code>. Local needs no account and no token: the request for
-      review is a file in the repository.</p>
-    </div>
-    <div class="panel">
-      <h3>Configuration, not a fork</h3>
-      <p>The flow of work, the development process, how much a person watches.
-      Three files and a prompts directory, and <code>make config</code> prints
-      every effective value with where it came from.</p>
-    </div>
-    <div class="panel">
-      <h3>It reads its own record</h3>
-      <p>The improve lane reads the audit log and the job records, not anyone's
-      memory of the week. It drops any proposal it cannot trace to evidence,
-      rather than repairing it.</p>
-    </div>
-    <div class="panel">
-      <h3>Extension is two mechanisms</h3>
-      <p>Drop a Python file in <code>actions/</code>, <code>guards/</code> or
-      <code>predicates/</code> and ghola finds it by filename. Or name any
-      function id on the bus and write it in whatever language you like.</p>
-    </div>
-    <div class="panel">
-      <h3>Once you clone it, it is yours</h3>
-      <p>No upgrade path, on purpose rather than because I ran out of time.
-      Nothing here will migrate your configuration, because a starter kit that
-      owned it would not be yours.</p>
-    </div>
-  </div>
-</section>
-
 <section id="start">
   <div class="eyebrow">Three steps</div>
-  <h2>It works before you configure anything. Step two is optional, and step
-  three is the one that costs money.</h2>
-  <p>ghola runs on built-in defaults with an empty <code>settings/</code>, so a
-  fresh clone does the whole lifecycle without a decision from you. The shortest
-  honest path points it at a scratch repository with no forge at all, and the
-  first pull request then costs one turn and no GitHub account.</p>
-  <p><code>make config</code> is what makes that safe rather than mysterious. It
-  prints every effective value with the source that produced it, so a default is
-  never a magic number you go hunting for in the code.</p>
-<pre><span class="c">1. clone the repo</span>          git clone https://github.com/tacoda/ghola.git &amp;&amp; <span class="k">make setup</span>
+  <h2>It works before you configure anything. Step three costs money.</h2>
+  <p>A fresh clone runs the whole lifecycle on built-in defaults, with an empty
+  <code>settings/</code>. The shortest honest path points it at a scratch
+  repository with no forge. The first pull request then needs no GitHub
+  account. <code>make config</code> prints every effective value with the source
+  that produced it.</p>
+<pre><span class="c">1. install the kit</span>         iii call directory::download-kit kit=tacoda/ghola
 <span class="c">2. add config and scripts</span>  edit settings/, drop files in actions/
 <span class="c">3. tell it to do work</span>      <span class="k">make submit</span> SPEC=specs/x.md REPO=../repo</pre>
 <pre><span class="c"># repos.local.toml, and no account, no token, no slug</span>
@@ -196,58 +133,19 @@ flowchart LR
     </pre>
     <figcaption>the whole lifecycle, and the one step that is always yours</figcaption>
   </figure>
-
   <p class="muted" style="margin-top:18px"><code>make doctor</code> checks your
   tools, the harness pin, your key, and your <code>gh</code> login. Look there
-  first when a job fails and nothing says why.</p>
-  <div class="cta">
-    <a class="btn primary" href="guides/quickstart/">The quickstart, in three steps</a>
-    <a class="btn" href="guides/walkthrough/">The walkthrough, part by part</a>
-  </div>
+  first when a job fails and nothing says why. The
+  <a href="guides/quickstart/">quickstart</a> takes all three steps slowly.</p>
 </section>
 
-<section id="custom">
-  <div class="eyebrow">Changing it</div>
-  <h2>Config for a value, a script for a judgment. Take the cheapest one that
-  can say the thing.</h2>
-  <p>Every decision has a home, a built-in default, and a way to override it.
-  Most of what you want is a key in a YAML file. The rest is a Python file
-  dropped into a named directory, found by its filename, with no registration
-  step and no import to add.</p>
-
-  <div class="rung"><b>a key</b><span>one value in <code>settings/*.yaml</code>, overriding one default</span></div>
-  <div class="rung"><b>a block</b><span>a whole phase, stage or contract at once</span></div>
-  <div class="rung"><b>a script</b><span>drop it in <code>actions/</code>, <code>guards/</code>, <code>parsers/</code>, <code>predicates/</code> or <code>forges/</code></span></div>
-  <div class="rung"><b>a function id</b><span>any worker on the bus, in whatever language you like</span></div>
-
-<pre><span class="c"># settings/phases.yaml — one key, and the rest of the phase keeps its defaults</span>
-phases:
-  review:
-    thinking_level: <span class="k">high</span>
-    max_turns: <span class="k">30</span></pre>
-<pre><span class="c"># predicates/no_secrets.py — no ghola imports, so you can run it directly</span>
-def check(path: str, content: str, context: dict) -&gt; list[dict]:
-    return [{"line": n, "why": "a credential in source"}
-            for n, line in enumerate(content.splitlines(), 1)
-            if PATTERN.search(line)]</pre>
-
-  <p style="margin-top:22px">A name that resolves to nothing is an error rather
-  than a no-op. <code>make pipeline</code> reports it before a job has paid for a
-  worktree and a plan. What does not belong here is your repository's own
-  conventions: those go in its <code>CLAUDE.md</code>, versioned with the code
-  they describe.</p>
-  <div class="cta">
-    <a class="btn" href="guides/customizing/">The customization contract</a>
-  </div>
-</section>
-
-<section id="ladder">
+<section id="idea">
   <div class="eyebrow">The idea</div>
   <h2>A constraint has a rung: the mechanism that carries it.</h2>
   <p>Writing a rule down is rung zero, and rung zero enforces nothing. Each rung
-  above it puts the same rule further out of reach of what it constrains. The
-  interesting question about a rule is not whether the agent agrees with it, but
-  which mechanism still stops it on a bad day.</p>
+  puts the same rule further out of reach of what it constrains. Capability
+  climbs a second ladder in the other direction, and
+  <a href="guides/ladder/">the guide has both</a>.</p>
 
   <div class="rung"><b>0 prose</b><span>stated in the rules, and nothing enforces it</span></div>
   <div class="rung"><b>1 tool grant</b><span>the phase was never handed the tool</span></div>
@@ -255,81 +153,20 @@ def check(path: str, content: str, context: dict) -&gt; list[dict]:
   <div class="rung"><b>3 in-turn</b><span>a callback refuses the call before the target runs</span></div>
   <div class="rung"><b>4 stage gate</b><span>the delivery gate, over the finished diff</span></div>
   <div class="rung"><b>5 CI</b><span>out of reach of both the agent and the factory</span></div>
-
-  <h3 style="margin-top:40px">Capability climbs the other way</h3>
-  <p>A constraint withholds, and gets stronger as it moves out of the agent's
-  reach. A capability grants, and gets stronger as it reaches further. Both are
-  primitives of the same shape, and both are served by the same worker.</p>
-
-  <div class="rung"><b>0 prose</b><span>described somewhere, and whoever reads it has it</span></div>
-  <div class="rung"><b>1 project</b><span>this repository, and nothing else</span></div>
-  <div class="rung"><b>2 team</b><span>every repository the team owns</span></div>
-  <div class="rung"><b>3 org</b><span>everybody</span></div>
-  <div class="rung"><b>4 tool</b><span>every agent, everywhere, by name</span></div>
-
-  <p style="margin-top:26px">The two ladders join at rung 1, the grant, which is
-  the sum of the capabilities that reached a phase minus everything a constraint
-  took back. <code>ladder::list</code> answers both sides at once, and the
-  <code>ladder</code> worker serves the whole promote, demote, add and remove
-  lifecycle, not ghola.</p>
-<pre>iii trigger ladder::list
-iii trigger ladder::move --json '{"id":"no-secrets","move":"carry","at":"delivery"}'</pre>
-  <div class="cta">
-    <a class="btn" href="guides/ladder/">Both ladders, in full</a>
-  </div>
-</section>
-
-<section id="oversight">
-  <div class="eyebrow">Oversight</div>
-  <h2>A dial, not a switch.</h2>
-  <p>"Dark factory" is a useful phrase and a bad setting. Nobody wants a system
-  where no human sees anything, and nobody wants to approve every read either.
-  The level is a dial, and a stage may override it, because run and review want
-  different answers.</p>
-  <div class="scroll-x">
-  <table>
-    <tr><th>level</th><th>a person answers</th><th>refuses without asking</th></tr>
-    <tr><td>manual</td><td>every call</td><td>nothing</td></tr>
-    <tr><td>attended</td><td>every write</td><td>reads run</td></tr>
-    <tr><td>supervised</td><td>only what a rule marks <code>ask</code></td><td>the ladder, deterministically</td></tr>
-    <tr><td>dark</td><td>nothing</td><td>the ladder, and <code>ask</code> degrades to refuse</td></tr>
-  </table>
-  </div>
-  <p style="margin-top:22px"><strong>An <code>ask</code> never becomes an
-  <code>allow</code></strong>, at any level. An unattended factory reading "ask"
-  as "yes" has answered a question nobody put. The default is
-  <code>supervised</code>.</p>
 </section>
 
 <section id="look">
   <div class="eyebrow">What it looks like</div>
   <h2>One terminal and one console. There is no third surface.</h2>
-  <p>This is the part a kit is actually for. The workers underneath would run
-  without any of it. What ghola adds is the management: one place to ask what is
-  configured, what is up, what a job did, and what it cost.</p>
-  <p><code>make</code> is that whole operator surface, and every target is four
-  lines of shell you can read. The <code>$</code> column marks the ones that send
-  a paid turn, because a command that spends money should say so before you run
-  it.</p>
-  <div class="scroll-x">
-  <table>
-    <tr><th>ask</th><th>and it answers</th></tr>
-    <tr><td>make doctor</td><td>what is missing, before you spend a turn finding out</td></tr>
-    <tr><td>make config</td><td>every effective setting, and where each value came from</td></tr>
-    <tr><td>make pipeline</td><td>the stage graph as it will run, and what is wrong with it</td></tr>
-    <tr><td>make status</td><td>what is up, and which provider is serving the swappable pair</td></tr>
-    <tr><td>make jobs</td><td>every job, newest first</td></tr>
-    <tr><td>make audit</td><td>the append-only record: does it still verify, and what does it count</td></tr>
-    <tr><td>make improve</td><td>read what went wrong, propose what would have helped</td></tr>
-  </table>
-  </div>
+  <p><code>make</code> is the whole operator surface, and every target is four
+  lines of shell you can read. The <code>$</code> column marks the targets that
+  send a paid turn. While a job runs, the picture worth having open is the iii
+  console. It shows one traced session per phase, and a span count for every
+  tool call.</p>
   <figure>
     <img src="img/terminal/01-help.png" alt="make help, listing the targets grouped as getting started, running it, doing work, improving it and checking it, with a dollar sign marking every target that sends a paid turn" loading="lazy">
     <figcaption>make help</figcaption>
   </figure>
-  <p style="margin-top:34px">While a job is up, the picture worth having open is
-  the iii console. Each phase is one traced session, named for the job and the
-  phase. The span count beside it is every tool call that phase made.</p>
   <figure>
     <img src="img/console/04-failed.png" alt="The iii console, chat on the left and a live trace panel on the right, listing one traced session per phase for each job" loading="lazy">
     <figcaption>the iii console, on port 3133</figcaption>
@@ -339,20 +176,20 @@ iii trigger ladder::move --json '{"id":"no-secrets","move":"carry","at":"deliver
 <section id="not">
   <div class="eyebrow">Before you adopt this</div>
   <h2>What ghola does not do.</h2>
-  <p>Every tool's documentation says what it does. I put the limitations page
-  first in the reading order instead. Deciding against this cheaply and early
-  costs you less than finding these out in week two. None of it is a promise to
-  fix, and some of it is on purpose.</p>
+  <p>Every tool's documentation says what it does. The limitations page comes
+  first in the reading order instead. Deciding against this early costs less
+  than finding these out in week two. None of it is a promise to fix, and some
+  of it is on purpose.</p>
   <ul class="not">
     <li><b>Nothing merges itself.</b> No configuration removes the pull request. The gate is not a setting, so there is nothing here to turn off.</li>
-    <li><b>No upgrade path.</b> Clone it and it is yours. Want a later change? Read the diff and take the parts you want.</li>
+    <li><b>No upgrade path.</b> Install the kit or clone it, and it is yours. Want a later change? Read the diff and take the parts you want.</li>
     <li><b>No CLI.</b> <code>make</code> is the whole operator surface. Every target is four lines of shell, and you can read all of them.</li>
     <li><b>No HTTP surface of its own.</b> The iii console is the interface. A dashboard of ours would be a second thing to maintain and a worse trace view.</li>
-    <li><b>The harness pin is load-bearing.</b> On 1.8.7 the engine honors a <code>pre-trigger</code> hook's <code>deny</code>. On 1.8.1 it ignored that deny and ran the call anyway, so a ladder mounted there looks wired and enforces nothing.</li>
+    <li><b>The harness pin is load-bearing.</b> Harness 1.8.1 ignored a hook's <code>deny</code> and ran the call anyway. A ladder mounted there looks wired and enforces nothing. <code>worker-compose.yaml</code> pins the 1.9.x line, the first built on iii 0.26.</li>
   </ul>
   <div class="cta">
     <a class="btn primary" href="guides/limitations/">Read the whole list first</a>
-    <a class="btn" href="guides/walkthrough/">Then the walkthrough</a>
+    <a class="btn" href="https://iii.dev/registry/kits/tacoda/ghola">Then take it from the registry</a>
   </div>
 </section>
 

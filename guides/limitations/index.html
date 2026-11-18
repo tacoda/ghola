@@ -97,9 +97,10 @@
   and what to watch for in the parts nobody has exercised yet.</p>
 
   <ul>
-    <li>Harness 1.8.1 ignored a <code>pre-trigger</code> <code>deny</code>.
-    <code>worker-compose.yaml</code> pins 1.8.7. A ladder on 1.8.1 looks wired
-    and enforces nothing.</li>
+    <li>Harness 1.8.1 ignored a hook's <code>deny</code> and ran the call
+    anyway. <code>worker-compose.yaml</code> pins the 1.9.x line, the first built
+    on iii 0.26, where hooks are <code>harness::hook::on-*</code> functions. A
+    ladder on 1.8.1 looks wired and enforces nothing.</li>
     <li><code>shell::exec</code> spawns a program and is not a shell.
     <code>git add -A &amp;&amp; git commit</code> failed as a program name, and
     the commit silently never ran.</li>

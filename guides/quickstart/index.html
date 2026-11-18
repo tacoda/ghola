@@ -17,42 +17,44 @@
 
   <div class="kicker">Guide 2</div>
   <h1>Quickstart</h1>
-  <p class="lede">Three steps, and one clone. The shortest honest path runs all
-  three against a repository nobody else can see. Read
+  <p class="lede">Three steps, and one install. The shortest honest path runs
+  all three against a repository nobody else can see. Read
   <a href="../limitations/">what ghola does not do</a> before you start.</p>
 
-<pre>git clone https://github.com/tacoda/ghola.git &amp;&amp; cd ghola
+<pre>iii call directory::download-kit kit=tacoda/ghola &amp;&amp; cd ghola
 <span class="k">make setup</span></pre>
 
-  <p>The ladder that carries the rules and the record that keeps the log both
-  ship inside this repository, at <code>workers/ghola-ladder</code> and
-  <code>workers/ghola-audit</code>. <code>make up</code> starts them with
-  everything else.</p>
+  <p>Cloning the repository works too:
+  <code>git clone https://github.com/tacoda/ghola.git</code>. The kit and the
+  clone are the same files, and the clone carries the history.</p>
 
-  <p>Both run as host processes rather than managed workers. A managed worker
-  gets a microVM that mounts only its own source. So the ladder would read a
-  <code>.claude/settings.json</code> from a path that is not there. The record
-  would write a log that dies with the sandbox. Anything that inspects your
-  repository has to run where your repository is.</p>
+  <p>Two workers in <code>worker-compose.yaml</code> carry ghola's own ideas.
+  The <a href="https://iii.dev/registry/workers/ladder">ladder</a> runs as a
+  host process from <code>workers/ghola-ladder</code>. It reads the target
+  repository's files at an arbitrary path, and a sandboxed worker cannot mount
+  them. The <a href="https://iii.dev/registry/workers/audit-log">audit-log</a>
+  installs from the registry like every other worker. It owns one directory
+  under the project root, which is why the sandbox serves it fine.
+  <code>make up</code> starts both with everything else.</p>
 
   <div class="note">
     <span class="label">Either one is swappable</span>
-    <p>Each is a copy of a worker that also lives on its own, and the copy is
-    meant to be replaceable. <code>make up LADDER=../ladder</code> hands the job
-    to a checkout of <a href="https://github.com/tacoda/ladder">tacoda/ladder</a>
-    instead, and <code>AUDITLOG</code> does the same for the record. The seam is
-    the function id, so no call site changes. <code>make status</code> names the
-    provider that is serving.</p>
+    <p>Each is published on the registry in its own right, and the copy in this
+    repository is meant to be replaceable. <code>make up
+    LADDER=../ladder</code> hands the job to a checkout of
+    <a href="https://github.com/tacoda/ladder">tacoda/ladder</a> instead, and
+    <code>AUDITLOG</code> does the same for the record. The seam is the function
+    id, so no call site changes. <code>make status</code> names the provider
+    that is serving.</p>
   </div>
 
   <div class="note warn">
     <span class="label">Without it</span>
     <p>If a sibling is missing, <code>make up</code> says so and keeps going.
-    That is deliberate for the ladder and dangerous for the record: without
-    <code>audit-log</code> nothing is written down, and <code>make up</code>
-    prints <code>NOTHING WILL BE RECORDED</code>. Point <code>AUDITLOG</code> or
-    <code>LADDER</code> at another directory if you keep them somewhere
-    else.</p>
+    A missing ladder enforces nothing, and a missing record is worse: without
+    <code>audit-log</code> nothing is written down. Point <code>LADDER</code> or
+    <code>AUDITLOG</code> at another directory if you keep a checkout
+    elsewhere.</p>
   </div>
 
   <p><code>make setup</code> checks your tools, builds the venv, writes
@@ -159,7 +161,7 @@ sequenceDiagram
     runs from <code>manual</code> to <code>dark</code>, and ships at
     <code>supervised</code>.</li>
     <li><strong>A rule.</strong> Write it in the target repository's
-    <code>CLAUDE.md</code>. Then read <a href="../ladder/">the ladder</a> and
+    <code>AGENTS.md</code>. Then read <a href="../ladder/">the ladder</a> and
     pick the rung that can see what it is about.</li>
   </ol>
 

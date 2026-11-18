@@ -18,7 +18,7 @@
   <div class="kicker">Guide 4</div>
   <h1>The ladder</h1>
   <p class="lede">A constraint has a rung: the mechanism that carries it. Write
-  "money is Decimal" in <code>CLAUDE.md</code> and you have rung 0, which is
+  "money is Decimal" in <code>AGENTS.md</code> and you have rung 0, which is
   prose, and prose is a request. Write a hook that refuses the write and you have
   rung 2, which is a guarantee. Same rule, same words, different thing
   entirely.</p>
@@ -226,8 +226,8 @@ sequenceDiagram
     which is what <code>path://</code> says in <code>worker-compose.yaml</code>.
     I tried the sandboxed form first, and it puts a worker in a microVM that
     mounts only the worker's own source. The target repository does not exist
-    inside that sandbox. So the ladder read a
-    <code>.claude/settings.json</code> that was not there, reported a repository
+    inside that sandbox. So the ladder read an
+    <code>.agents/settings.json</code> that was not there, reported a repository
     with no permissions, and looked exactly like a ladder enforcing nothing.
     Anything that inspects a target repository has to run where that repository
     is.</p>
@@ -235,11 +235,12 @@ sequenceDiagram
 
   <h3>It is a copy, and it is meant to be swappable</h3>
 
-  <p>The rung is the one idea here worth having without the rest of ghola, so the
+  <p>The rung is the one idea here worth having without the rest of ghola. So the
   ladder also lives on its own at
-  <a href="https://github.com/tacoda/ladder">tacoda/ladder</a>. That is where it
-  becomes a worker other projects install. The copy in ghola exists so one clone
-  is the whole thing.</p>
+  <a href="https://github.com/tacoda/ladder">tacoda/ladder</a>. The registry
+  publishes it as the <a href="https://iii.dev/registry/workers/ladder">ladder</a>
+  worker, which is where other projects install it from. The copy in ghola
+  exists so one install is the whole thing.</p>
 
   <p>Point <code>LADDER</code> at a checkout and that checkout serves
   instead:</p>
@@ -249,12 +250,11 @@ sequenceDiagram
 <span class="k">make status</span>                  <span class="c"># names the provider that is serving</span></pre>
 
   <p>The seam is the function id rather than an import. Nothing in ghola imports
-  the ladder package. Every caller triggers <code>ladder::list</code>,
+  the ladder package. Every caller calls <code>ladder::list</code>,
   <code>ladder::evaluate</code>, <code>ladder::move</code> or
-  <code>ladder::explain</code> over the bus, and <code>ladder::gate</code> binds
-  itself to the harness's <code>pre-trigger</code> hook. So exactly one provider
-  registers those ids, and no call site changes when you swap, because there is no
-  call site to change.</p>
+  <code>ladder::explain</code> over the bus. The ladder binds its gate to the
+  harness's hook point. So exactly one provider registers those ids, and no call
+  site changes when you swap, because there is no call site to change.</p>
 
   <p>Keep that true if you edit either copy. A shortcut that imports the ladder
   directly would weld the two together and take the swap away.</p>

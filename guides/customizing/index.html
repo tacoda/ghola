@@ -177,9 +177,9 @@ flowchart TB
     <li><strong><code>ask</code> becoming <code>allow</code>.</strong> Not at
     <code>dark</code>, not anywhere.</li>
     <li><strong>The audit log.</strong> It appends, it hash-chains, and one
-    worker owns the chain. <code>AUDIT_LOG_KINDS</code> in the Makefile names the
-    kinds ghola records; nothing there turns the chain off, and no setting
-    deletes an entry.</li>
+    worker owns the chain. <code>AUDIT_LOG_KINDS</code> in
+    <code>worker-compose.yaml</code> names the kinds ghola records. Nothing there
+    turns the chain off, and no setting deletes an entry.</li>
     <li><strong>Tools.</strong> ghola registers none. Every tool a phase can call
     belongs to a stock iii worker, and rung 1 works the same over a function id
     whoever registered it.</li>
@@ -188,7 +188,7 @@ flowchart TB
   <h2>Where the project's own opinions go</h2>
 
   <p>Not here. A target repository's conventions belong in that repository, in
-  its <code>CLAUDE.md</code> and its <code>.claude/</code> directory. There git
+  its <code>AGENTS.md</code> and its <code>.agents/</code> directory. There git
   versions them with the code they describe, and every other tool can read them
   too.</p>
 
@@ -198,7 +198,7 @@ flowchart LR
     subgraph ghola["ghola: settings/"]
         h["how work gets done:<br/>phases, stages, oversight,<br/>contracts, prompts"]
     end
-    subgraph repo["your repository: CLAUDE.md, .claude/"]
+    subgraph repo["your repository: AGENTS.md, .agents/"]
         w["what the work must respect:<br/>conventions, rules, skills,<br/>hooks, predicates"]
     end
     h <--> |"the split worth holding"| w
