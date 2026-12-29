@@ -37,3 +37,6 @@ repos.local.toml
 # holds what the repository asks of everybody; the `.local` one is yours. Both
 # are in the ladder's `SETTINGS_FILES`, so either is honored if it is there.
 .agents/settings.local.json
+# Hugo build output
+/public/
+.hugo_build.lock
